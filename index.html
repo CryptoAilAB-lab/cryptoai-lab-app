@@ -4,553 +4,965 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#10131c">
-<title>CryptoAI LAB</title>
+<meta name="theme-color" content="#090d16">
+<title>CryptoAI LAB | Trading Terminal</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 
 <style>
+:root{
+ --bg:#090d16;
+ --panel:#111827;
+ --panel2:#151e2e;
+ --border:#263248;
+ --text:#edf3ff;
+ --muted:#8794aa;
+ --green:#35d6a0;
+ --red:#ff667d;
+ --blue:#6c9cff;
+ --gold:#f2c66d;
+}
 *{box-sizing:border-box}
-body{margin:0;padding:20px;background:#10131c;color:white;font-family:Arial,sans-serif}
-h1{color:#63e6be;margin:0}
-h3{margin-top:0}
-.subtitle{color:#9299aa;margin:7px 0 22px}
-.card{background:#1b2030;border:1px solid #30384c;border-radius:15px;padding:17px;margin-bottom:14px}
-.label{color:#9299aa;font-size:13px}
-.value{font-size:25px;font-weight:bold;margin-top:8px}
-.small{font-size:13px;color:#9299aa;margin-top:8px}
-.green{color:#63e6be}
-.red{color:#ff7373}
-button{width:100%;padding:14px;margin:5px 0;border:0;border-radius:10px;background:#63e6be;color:#10131c;font-weight:bold;font-size:14px;cursor:pointer}
-button:disabled{opacity:.5}
-nav{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:16px}
-nav button{padding:12px 5px;font-size:12px}
-nav button.active{background:#63e6be;color:#10131c}
-.section{display:none}
-.section.active{display:block}
-.line{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid #30384c;font-size:14px}
-.line:last-child{border-bottom:0}
-#status{font-size:12px;color:#9299aa;margin:12px 0;overflow-wrap:anywhere}
-canvas{display:block;width:100%;height:220px}
-select{width:100%;padding:12px;background:#30384c;color:white;border:0;border-radius:9px;margin:10px 0}
-.empty{color:#9299aa;font-size:14px;padding:12px 0}
+body{
+ margin:0;background:var(--bg);color:var(--text);
+ font-family:Inter,Arial,sans-serif;font-size:14px;
+}
+button,select{font:inherit}
+button{cursor:pointer}
+.app{max-width:1500px;margin:auto;padding:20px}
+header{
+ display:flex;align-items:center;justify-content:space-between;
+ gap:15px;margin-bottom:22px;flex-wrap:wrap
+}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{
+ width:43px;height:43px;border-radius:13px;
+ display:grid;place-items:center;background:#173c3b;
+ color:var(--green);font-size:20px;font-weight:900
+}
+h1{font-size:21px;margin:0;letter-spacing:.5px}
+.subtitle{color:var(--muted);font-size:12px;margin-top:5px}
+.header-right{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.status-pill{
+ border:1px solid var(--border);border-radius:30px;
+ padding:8px 12px;color:var(--muted);font-size:12px
+}
+.dot{
+ display:inline-block;width:7px;height:7px;border-radius:50%;
+ background:var(--green);margin-right:7px
+}
+#clock{color:var(--muted);font-size:12px}
+.layout{display:grid;grid-template-columns:215px minmax(0,1fr);gap:18px}
+.sidebar{
+ background:var(--panel);border:1px solid var(--border);
+ border-radius:16px;padding:12px;height:max-content;
+ position:sticky;top:15px
+}
+.nav-title{
+ color:var(--muted);font-size:10px;font-weight:bold;
+ letter-spacing:1.5px;padding:12px 10px 7px
+}
+.nav-btn{
+ display:flex;align-items:center;gap:11px;width:100%;
+ padding:12px 11px;margin:3px 0;border:0;border-radius:9px;
+ color:#aab7ca;background:transparent;text-align:left;
+ font-size:13px
+}
+.nav-btn:hover,.nav-btn.active{
+ background:#1b2c3c;color:var(--green)
+}
+.nav-icon{width:18px;text-align:center}
+.main{min-width:0}
+.page{display:none}
+.page.active{display:block}
+.page-heading{
+ display:flex;align-items:center;justify-content:space-between;
+ gap:12px;flex-wrap:wrap;margin-bottom:17px
+}
+.page-heading h2{margin:0;font-size:19px}
+.page-heading p{margin:5px 0 0;color:var(--muted);font-size:12px}
+.btn{
+ border:1px solid var(--border);background:var(--panel2);
+ color:var(--text);padding:10px 13px;border-radius:9px
+}
+.btn.primary{background:var(--green);color:#07130f;border:0;font-weight:bold}
+.btn:disabled{opacity:.5;cursor:wait}
+.grid{display:grid;gap:13px}
+.stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.card{
+ background:var(--panel);border:1px solid var(--border);
+ border-radius:14px;padding:17px;min-width:0
+}
+.card-label{font-size:12px;color:var(--muted)}
+.card-value{font-size:25px;font-weight:750;margin-top:10px;letter-spacing:-.5px}
+.card-foot{font-size:11px;color:var(--muted);margin-top:8px}
+.green{color:var(--green)!important}
+.red{color:var(--red)!important}
+.blue{color:var(--blue)!important}
+.gold{color:var(--gold)!important}
+.section-title{
+ display:flex;justify-content:space-between;align-items:center;
+ gap:10px;margin:22px 0 12px
+}
+.section-title h3{font-size:14px;margin:0}
+.section-title span{font-size:11px;color:var(--muted)}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;white-space:nowrap}
+th{
+ color:var(--muted);font-size:10px;text-transform:uppercase;
+ letter-spacing:.8px;text-align:left;padding:12px 10px;
+ border-bottom:1px solid var(--border)
+}
+td{padding:13px 10px;border-bottom:1px solid #202b3d;font-size:12px}
+tr:last-child td{border-bottom:0}
+.coin-name{font-weight:bold}
+.coin-sub{font-size:10px;color:var(--muted);margin-top:4px}
+.tag{
+ display:inline-block;padding:5px 8px;border-radius:6px;
+ background:#1b2a3a;color:var(--muted);font-size:10px
+}
+.tag.good{color:var(--green);background:#12352e}
+.tag.bad{color:var(--red);background:#3a202b}
+.tag.warn{color:var(--gold);background:#3b3020}
+.chart-tools{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+select{
+ background:var(--panel2);border:1px solid var(--border);
+ color:var(--text);padding:10px;border-radius:8px;min-width:100px
+}
+canvas{width:100%;height:280px;display:block}
+.chart-info{font-size:11px;color:var(--muted);margin-top:10px}
+.empty{padding:22px 10px;text-align:center;color:var(--muted);font-size:12px}
+.metric{padding:13px 0;border-bottom:1px solid var(--border)}
+.metric:last-child{border:0}
+.metric-label{color:var(--muted);font-size:11px}
+.metric-value{font-size:17px;font-weight:bold;margin-top:7px}
+.notice{
+ padding:12px 14px;border:1px solid #594b2b;
+ background:#292315;color:#e8c879;border-radius:10px;
+ font-size:12px;line-height:1.5;margin-bottom:14px
+}
+.footer{
+ color:var(--muted);font-size:10px;text-align:center;
+ padding:22px 0 8px
+}
+#globalStatus{
+ color:var(--muted);font-size:11px;margin:0 0 15px;
+ min-height:15px
+}
+.progress{
+ height:6px;background:#253148;border-radius:20px;overflow:hidden;margin-top:10px
+}
+.progress>div{height:100%;width:0;background:var(--green)}
+@media(max-width:950px){
+ .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .layout{grid-template-columns:1fr}
+ .sidebar{position:static;display:flex;overflow-x:auto;gap:4px;padding:8px}
+ .nav-title{display:none}
+ .nav-btn{min-width:max-content;width:auto;padding:10px}
+}
+@media(max-width:600px){
+ .app{padding:13px}
+ .stats,.two,.three{grid-template-columns:1fr 1fr}
+ .card{padding:13px}
+ .card-value{font-size:20px}
+ h1{font-size:18px}
+ canvas{height:220px}
+}
 </style>
 </head>
 
 <body>
+<div class="app">
 
-<h1>CryptoAI LAB</h1>
-<div class="subtitle">Tableau de bord de simulation</div>
+<header>
+ <div class="brand">
+  <div class="logo">CA</div>
+  <div>
+   <h1>CRYPTOAI <span class="green">LAB</span></h1>
+   <div class="subtitle">VIRTUAL TRADING INTELLIGENCE TERMINAL</div>
+  </div>
+ </div>
+ <div class="header-right">
+  <div class="status-pill"><span class="dot"></span>SIMULATION VIRTUELLE</div>
+  <div id="clock">--:--:--</div>
+ </div>
+</header>
 
-<div id="status">Connexion en cours...</div>
+<div class="layout">
 
-<nav>
-<button class="active" data-section="dashboard">Accueil</button>
-<button data-section="portfolio">Portefeuille</button>
-<button data-section="charts">Graphiques</button>
-<button data-section="history">Historique</button>
-<button data-section="performance">Performance</button>
-<button id="refreshButton">Actualiser</button>
-</nav>
+<aside class="sidebar">
+ <div class="nav-title">TERMINAL</div>
+ <button class="nav-btn active" data-page="dashboard"><span class="nav-icon">▦</span>Vue générale</button>
+ <button class="nav-btn" data-page="portfolio"><span class="nav-icon">◈</span>Portefeuille</button>
+ <button class="nav-btn" data-page="charts"><span class="nav-icon">⌁</span>Marchés & graphiques</button>
 
-<!-- ACCUEIL -->
-<div id="dashboard" class="section active">
- <div class="card">
-  <div class="label">Valeur totale du portefeuille virtuel</div>
-  <div class="value" id="total">Chargement...</div>
-  <div class="small" id="profit">Résultat : --</div>
+ <div class="nav-title">ANALYSE</div>
+ <button class="nav-btn" data-page="decisions"><span class="nav-icon">◎</span>Intelligence & décisions</button>
+ <button class="nav-btn" data-page="risk"><span class="nav-icon">◇</span>Gestion des risques</button>
+ <button class="nav-btn" data-page="validation"><span class="nav-icon">▤</span>Validation stratégie</button>
+
+ <div class="nav-title">RÉSULTATS</div>
+ <button class="nav-btn" data-page="history"><span class="nav-icon">◷</span>Historique</button>
+ <button class="nav-btn" data-page="performance"><span class="nav-icon">↗</span>Performance</button>
+ <button class="nav-btn" data-page="traders"><span class="nav-icon">♙</span>Traders historiques</button>
+</aside>
+
+<main class="main">
+ <div id="globalStatus">Connexion en cours...</div>
+
+<!-- DASHBOARD -->
+<section id="dashboard" class="page active">
+ <div class="page-heading">
+  <div>
+   <h2>Vue générale</h2>
+   <p>État du portefeuille et activité du laboratoire</p>
+  </div>
+  <button class="btn primary" id="refreshButton">↻ Actualiser</button>
  </div>
 
- <div class="card">
-  <div class="label">Solde disponible</div>
-  <div class="value" id="cash">--</div>
+ <div class="grid stats">
+  <div class="card">
+   <div class="card-label">CAPITAL TOTAL</div>
+   <div class="card-value" id="total">--</div>
+   <div class="card-foot">Valorisation du compte virtuel</div>
+  </div>
+  <div class="card">
+   <div class="card-label">RÉSULTAT GLOBAL</div>
+   <div class="card-value" id="profit">--</div>
+   <div class="card-foot" id="variation">--</div>
+  </div>
+  <div class="card">
+   <div class="card-label">SOLDE DISPONIBLE</div>
+   <div class="card-value" id="cash">--</div>
+   <div class="card-foot">Capital virtuel non investi</div>
+  </div>
+  <div class="card">
+   <div class="card-label">POSITIONS</div>
+   <div class="card-value" id="positionCount">--</div>
+   <div class="card-foot">Cryptomonnaies détenues</div>
+  </div>
  </div>
 
- <div class="card">
-  <div class="label">Valeur des cryptos détenues</div>
-  <div class="value" id="invested">--</div>
+ <div class="section-title"><h3>État du système</h3><span>État remonté par le bot</span></div>
+ <div class="grid two">
+  <div class="card">
+   <div class="card-label">AUTOMATISATION</div>
+   <div class="card-value" id="botState">--</div>
+   <div class="card-foot">Statut du compte de simulation</div>
+  </div>
+  <div class="card">
+   <div class="card-label">FRAÎCHEUR DES DONNÉES</div>
+   <div class="card-value" id="dataFreshness">--</div>
+   <div class="card-foot" id="dataFreshnessDetail">En attente des cours</div>
+  </div>
  </div>
 
- <div class="card">
-  <div class="label">État de l'automatisation</div>
-  <div class="value" id="botState">--</div>
+ <div class="section-title"><h3>Positions principales</h3><span>Portefeuille virtuel</span></div>
+ <div class="card table-wrap">
+  <table>
+   <thead><tr><th>Actif</th><th>Quantité</th><th>Prix</th><th>Valeur</th><th>Résultat</th></tr></thead>
+   <tbody id="dashboardPositions"><tr><td colspan="5" class="empty">Chargement...</td></tr></tbody>
+  </table>
  </div>
+</section>
 
- <button id="refreshDashboard">Actualiser les données</button>
-</div>
-
-<!-- PORTEFEUILLE -->
-<div id="portfolio" class="section">
- <div class="card">
-  <h3>Mon portefeuille</h3>
-  <div id="positions">Chargement...</div>
+<!-- PORTFOLIO -->
+<section id="portfolio" class="page">
+ <div class="page-heading">
+  <div><h2>Portefeuille</h2><p>Détail des actifs détenus en simulation</p></div>
  </div>
-</div>
-
-<!-- GRAPHIQUES -->
-<div id="charts" class="section">
- <div class="card">
-  <h3>Graphiques des prix</h3>
-  <select id="coinSelect">
-   <option value="BTC">BTC</option>
-   <option value="ETH">ETH</option>
-   <option value="SOL">SOL</option>
-   <option value="BNB">BNB</option>
-   <option value="XRP">XRP</option>
-   <option value="DOGE">DOGE</option>
-  </select>
-  <canvas id="chart" width="600" height="300"></canvas>
-  <div id="chartInfo" class="small">Sélectionne une crypto.</div>
+ <div class="grid three">
+  <div class="card"><div class="card-label">CAPITAL DISPONIBLE</div><div class="card-value" id="portfolioCash">--</div></div>
+  <div class="card"><div class="card-label">VALEUR DES POSITIONS</div><div class="card-value" id="portfolioValue">--</div></div>
+  <div class="card"><div class="card-label">VALEUR TOTALE</div><div class="card-value" id="portfolioTotal">--</div></div>
  </div>
-</div>
-
-<!-- HISTORIQUE -->
-<div id="history" class="section">
- <div class="card">
-  <h3>Historique des opérations</h3>
-  <div id="historyList">Chargement...</div>
+ <div class="section-title"><h3>Mes actifs</h3></div>
+ <div class="card table-wrap">
+  <table>
+   <thead><tr><th>Actif</th><th>Quantité</th><th>Prix actuel</th><th>Valeur</th><th>Coût total</th><th>Résultat</th></tr></thead>
+   <tbody id="portfolioRows"><tr><td colspan="6" class="empty">Chargement...</td></tr></tbody>
+  </table>
  </div>
-</div>
+</section>
+
+<!-- CHARTS -->
+<section id="charts" class="page">
+ <div class="page-heading">
+  <div><h2>Marchés & graphiques</h2><p>Historique des cours enregistrés par le laboratoire</p></div>
+ </div>
+ <div class="card">
+  <div class="chart-tools">
+   <select id="coinSelect">
+    <option>BTC</option><option>ETH</option><option>SOL</option>
+    <option>BNB</option><option>XRP</option><option>DOGE</option>
+   </select>
+   <select id="periodSelect">
+    <option value="1h">1 heure</option>
+    <option value="6h">6 heures</option>
+    <option value="24h" selected>24 heures</option>
+    <option value="48h">48 heures</option>
+   </select>
+   <button class="btn" id="chartRefresh">Actualiser le graphique</button>
+  </div>
+  <div class="grid two">
+   <div><div class="card-label">DERNIER COURS ENREGISTRÉ</div><div class="card-value" id="chartPrice">--</div></div>
+   <div><div class="card-label">NOMBRE DE POINTS</div><div class="card-value" id="chartPoints">--</div></div>
+  </div>
+  <canvas id="chart" width="1000" height="420"></canvas>
+  <div class="chart-info" id="chartInfo">Sélectionne un actif pour afficher son historique.</div>
+ </div>
+</section>
+
+<!-- DECISIONS -->
+<section id="decisions" class="page">
+ <div class="page-heading">
+  <div><h2>Intelligence & décisions</h2><p>Journal des analyses et décisions du moteur</p></div>
+ </div>
+ <div class="notice">Ce journal présente les décisions enregistrées par le programme. Il ne représente pas une intelligence artificielle autonome qui apprendrait sans données ni entraînement vérifiable.</div>
+ <div class="card table-wrap">
+  <table>
+   <thead><tr><th>Date</th><th>Actif</th><th>Décision</th><th>Score</th><th>Prix</th><th>Raison</th></tr></thead>
+   <tbody id="decisionRows"><tr><td colspan="6" class="empty">Chargement...</td></tr></tbody>
+  </table>
+ </div>
+</section>
+
+<!-- RISK -->
+<section id="risk" class="page">
+ <div class="page-heading">
+  <div><h2>Gestion des risques</h2><p>Surveillance des pertes et des événements enregistrés</p></div>
+ </div>
+ <div class="grid two">
+  <div class="card">
+   <div class="card-label">DRAWDOWN MAXIMUM OBSERVÉ</div>
+   <div class="card-value" id="drawdown">--</div>
+   <div class="card-foot">Calculé à partir des snapshots disponibles</div>
+  </div>
+  <div class="card">
+   <div class="card-label">OBSERVATIONS</div>
+   <div class="card-value" id="riskObservations">--</div>
+   <div class="card-foot">Points de valorisation enregistrés</div>
+  </div>
+ </div>
+ <div class="section-title"><h3>Événements de risque</h3></div>
+ <div class="card" id="riskEvents"><div class="empty">Chargement...</div></div>
+</section>
+
+<!-- VALIDATION -->
+<section id="validation" class="page">
+ <div class="page-heading">
+  <div><h2>Validation de stratégie</h2><p>Mesure de la qualité des données et des résultats observés</p></div>
+ </div>
+ <div class="notice">Une stratégie ne peut pas être déclarée fiable sur quelques opérations. Les résultats doivent être observés dans la durée, avec frais, pertes et périodes de marché différentes.</div>
+ <div class="card">
+  <div class="card-label">ÉTAT DE VALIDATION</div>
+  <div class="card-value gold" id="validationLevel">--</div>
+  <div class="card-foot" id="validationMessage">En attente des données</div>
+ </div>
+ <div class="grid three" style="margin-top:13px">
+  <div class="card"><div class="card-label">TRANSACTIONS</div><div class="card-value" id="validationTrades">--</div></div>
+  <div class="card"><div class="card-label">DÉCISIONS</div><div class="card-value" id="validationDecisions">--</div></div>
+  <div class="card"><div class="card-label">FRAIS ESTIMÉS</div><div class="card-value" id="validationFees">--</div></div>
+ </div>
+ <div class="section-title"><h3>Indicateurs</h3></div>
+ <div class="card">
+  <div class="metric"><div class="metric-label">Résultat simulé</div><div class="metric-value" id="validationResult">--</div></div>
+  <div class="metric"><div class="metric-label">Drawdown maximum</div><div class="metric-value" id="validationDrawdown">--</div></div>
+  <div class="metric"><div class="metric-label">Nombre d'observations</div><div class="metric-value" id="validationObservations">--</div></div>
+ </div>
+</section>
+
+<!-- HISTORY -->
+<section id="history" class="page">
+ <div class="page-heading">
+  <div><h2>Historique</h2><p>Opérations virtuelles enregistrées dans la base</p></div>
+ </div>
+ <div class="card table-wrap">
+  <table>
+   <thead><tr><th>Date</th><th>Opération</th><th>Actif</th><th>Quantité</th><th>Prix</th><th>Montant</th></tr></thead>
+   <tbody id="historyRows"><tr><td colspan="6" class="empty">Chargement...</td></tr></tbody>
+  </table>
+ </div>
+</section>
 
 <!-- PERFORMANCE -->
-<div id="performance" class="section">
- <div class="card">
-  <h3>Performances</h3>
-  <div class="label">Capital de départ</div>
-  <div class="value" id="startCapital">30 000 €</div>
-  <br>
-  <div class="label">Valeur actuelle</div>
-  <div class="value" id="currentCapital">--</div>
-  <br>
-  <div class="label">Résultat</div>
-  <div class="value" id="performanceResult">--</div>
-  <br>
-  <div class="label">Variation</div>
-  <div class="value" id="variation">--</div>
+<section id="performance" class="page">
+ <div class="page-heading">
+  <div><h2>Performance</h2><p>Résultats globaux du portefeuille virtuel</p></div>
  </div>
+ <div class="grid two">
+  <div class="card"><div class="card-label">CAPITAL DE DÉPART</div><div class="card-value" id="startCapital">--</div></div>
+  <div class="card"><div class="card-label">VALEUR ACTUELLE</div><div class="card-value" id="currentCapital">--</div></div>
+  <div class="card"><div class="card-label">RÉSULTAT</div><div class="card-value" id="performanceResult">--</div></div>
+  <div class="card"><div class="card-label">VARIATION</div><div class="card-value" id="performanceVariation">--</div></div>
+ </div>
+ <div class="card" style="margin-top:13px">
+  <div class="card-label">FRAIS ESTIMÉS À PARTIR DE L'HISTORIQUE</div>
+  <div class="card-value" id="performanceFees">--</div>
+ </div>
+</section>
+
+<!-- TRADERS -->
+<section id="traders" class="page">
+ <div class="page-heading">
+  <div><h2>Traders historiques</h2><p>Comparaison de performances documentées</p></div>
+ </div>
+ <div class="notice">Aucun classement n'est affiché tant qu'une source vérifiable n'est pas connectée. Les noms, gains, pertes et historiques ne seront pas inventés.</div>
+ <div class="card" id="traderContent">
+  <div class="empty">Chargement des informations...</div>
+ </div>
+</section>
+
+<div class="footer">
+ CRYPTOAI LAB • ENVIRONNEMENT DE SIMULATION VIRTUELLE • AUCUNE TRANSACTION RÉELLE
+</div>
+
+</main>
+</div>
 </div>
 
 <script>
 "use strict";
 
-// ==========================================
-// TELEGRAM
-// ==========================================
+// =====================================================
+// TELEGRAM ET CONFIGURATION
+// =====================================================
 
 const telegramApp = window.Telegram?.WebApp;
 
-if(telegramApp){
+if (telegramApp) {
  telegramApp.ready();
  telegramApp.expand();
 }
 
-// ==========================================
-// CONFIGURATION API
-// ==========================================
-
 const API = "https://rebel-grande-functionality-wrapping.trycloudflare.com";
 const initData = telegramApp?.initData || "";
 
-const INTERVALLE_ACTUALISATION = 30000;
+const API_INTERVAL = 30000;
 
-let actualisationEnCours = false;
+let busy = false;
+let lastDashboard = null;
+let chartRequestId = 0;
 
-// ==========================================
-// OUTILS
-// ==========================================
+const $ = id => document.getElementById(id);
 
-function euro(value){
- return Number(value || 0).toLocaleString("fr-FR",{
-  style:"currency",
-  currency:"EUR"
+function euro(value) {
+ if (value === null || value === undefined || !Number.isFinite(Number(value))) return "Indisponible";
+ return Number(value).toLocaleString("fr-FR", {
+  style:"currency", currency:"EUR"
  });
 }
 
-function couleur(value){
- return Number(value)>=0 ? "green" : "red";
+function number(value, digits=2) {
+ if (value === null || value === undefined || !Number.isFinite(Number(value))) return "--";
+ return Number(value).toLocaleString("fr-FR", {
+  maximumFractionDigits:digits,
+  minimumFractionDigits:0
+ });
 }
 
-function status(message){
- document.getElementById("status").textContent=message;
+function pct(value) {
+ if (value === null || value === undefined || !Number.isFinite(Number(value))) return "--";
+ return Number(value).toFixed(2)+" %";
 }
 
-function afficherErreur(erreur){
- status(erreur?.message || "Erreur inconnue");
- console.error("CryptoAI LAB :",erreur);
+function signClass(value) {
+ if (value === null || value === undefined || !Number.isFinite(Number(value))) return "";
+ return Number(value) >= 0 ? "green" : "red";
 }
 
-function element(id){
- return document.getElementById(id);
+function setText(id, value) {
+ $(id).textContent = value;
 }
 
-function ajouterLigne(parent,gauche,droite,detail,resultat){
-
- const ligne=document.createElement("div");
- ligne.className="line";
-
- const blocGauche=document.createElement("div");
- const titre=document.createElement("strong");
-
- titre.textContent=gauche;
- blocGauche.appendChild(titre);
-
- if(detail){
-  const sousTitre=document.createElement("div");
-  sousTitre.className="small";
-  sousTitre.textContent=detail;
-  blocGauche.appendChild(sousTitre);
- }
-
- const blocDroite=document.createElement("div");
- blocDroite.style.textAlign="right";
-
- const valeur=document.createElement("strong");
- valeur.textContent=droite;
- blocDroite.appendChild(valeur);
-
- if(resultat!==undefined){
-  const sousValeur=document.createElement("div");
-  sousValeur.className="small "+couleur(resultat);
-  sousValeur.textContent=euro(resultat);
-  blocDroite.appendChild(sousValeur);
- }
-
- ligne.appendChild(blocGauche);
- ligne.appendChild(blocDroite);
- parent.appendChild(ligne);
+function setStatus(message) {
+ setText("globalStatus", message);
 }
 
-// ==========================================
-// REQUÊTES API
-// ==========================================
+function safeDate(value) {
+ if (!value) return "--";
+ const d = new Date(value);
+ return Number.isNaN(d.getTime()) ? String(value) : d.toLocaleString("fr-FR");
+}
 
-async function api(path){
+function makeCell(row, value, className="") {
+ const td = document.createElement("td");
+ td.textContent = value === null || value === undefined ? "--" : String(value);
+ if (className) td.className = className;
+ row.appendChild(td);
+ return td;
+}
 
- if(!telegramApp){
-  throw new Error("Telegram WebApp n'est pas disponible.");
- }
+function emptyRow(tbody, columns, message) {
+ tbody.replaceChildren();
+ const tr = document.createElement("tr");
+ const td = document.createElement("td");
+ td.colSpan = columns;
+ td.className = "empty";
+ td.textContent = message;
+ tr.appendChild(td);
+ tbody.appendChild(tr);
+}
 
- if(!initData){
-  throw new Error(
-   "Ouvre cette application depuis Telegram avec le bouton du bot."
-  );
- }
+async function api(path) {
+ if (!telegramApp) throw new Error("Ouvre l'application depuis Telegram.");
+ if (!initData) throw new Error("Données Telegram absentes. Relance le Mini App depuis le bot.");
 
- const controller=new AbortController();
- const timeout=setTimeout(()=>controller.abort(),15000);
+ const controller = new AbortController();
+ const timeout = setTimeout(() => controller.abort(), 15000);
 
- try{
-
-  const response=await fetch(API+path,{
+ try {
+  const response = await fetch(API + path, {
    method:"GET",
-   headers:{
-    "X-Telegram-Init-Data":initData
-   },
-   signal:controller.signal,
-   cache:"no-store"
+   headers:{"X-Telegram-Init-Data":initData},
+   cache:"no-store",
+   signal:controller.signal
   });
 
-  const texte=await response.text();
-  let donnees;
+  const raw = await response.text();
+  let data;
 
-  try{
-   donnees=texte ? JSON.parse(texte) : {};
-  }catch{
-   throw new Error("Réponse API invalide.");
+  try { data = raw ? JSON.parse(raw) : {}; }
+  catch { throw new Error("Réponse serveur illisible."); }
+
+  if (!response.ok) {
+   throw new Error("API "+response.status+" : "+(data.detail || "Erreur serveur"));
   }
 
-  if(!response.ok){
-   throw new Error(
-    "Erreur API "+response.status+" : "+
-    (donnees.detail || donnees.message || "Erreur inconnue")
-   );
-  }
-
-  return donnees;
-
- }catch(erreur){
-
-  if(erreur.name==="AbortError"){
-   throw new Error("Le serveur met trop de temps à répondre.");
-  }
-
-  throw erreur;
-
- }finally{
+  return data;
+ } catch (error) {
+  if (error.name === "AbortError") throw new Error("Délai de réponse dépassé.");
+  throw error;
+ } finally {
   clearTimeout(timeout);
  }
 }
 
-// ==========================================
+// =====================================================
 // NAVIGATION
-// ==========================================
+// =====================================================
 
-function showSection(id,button){
+function showPage(id, button) {
+ document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+ $(id).classList.add("active");
 
- document.querySelectorAll(".section").forEach(s=>{
-  s.classList.remove("active");
- });
+ document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+ if (button) button.classList.add("active");
 
- element(id).classList.add("active");
-
- document.querySelectorAll("nav button").forEach(b=>{
-  b.classList.remove("active");
- });
-
- if(button){
-  button.classList.add("active");
- }
-
- if(id==="charts")loadChart();
- if(id==="history")loadHistory();
- if(id==="performance")loadPerformance();
+ loadPage(id);
 }
 
-// ==========================================
-// DASHBOARD ET PORTEFEUILLE
-// ==========================================
-
-async function loadDashboard(){
-
- const d=await api("/api/dashboard");
-
- element("total").textContent=euro(d.valeur_totale);
- element("cash").textContent=euro(d.solde);
- element("invested").textContent=euro(d.valeur_positions);
-
- const profit=element("profit");
- profit.textContent="Résultat : "+euro(d.resultat);
- profit.className="small "+couleur(d.resultat);
-
- element("botState").textContent=
-  d.actif ? "Actif" : "En pause";
-
- const positions=element("positions");
- positions.replaceChildren();
-
- if(!Array.isArray(d.positions)||d.positions.length===0){
-
-  const vide=document.createElement("div");
-  vide.className="empty";
-  vide.textContent="Aucune crypto détenue pour le moment.";
-  positions.appendChild(vide);
-
- }else{
-
-  d.positions.forEach(p=>{
-   ajouterLigne(
-    positions,
-    String(p.coin),
-    euro(p.valeur),
-    Number(p.quantite).toFixed(8)+" unités",
-    p.resultat
-   );
-  });
-
- }
-}
-
-// ==========================================
-// GRAPHIQUES
-// ==========================================
-
-async function loadChart(){
-
- const coin=element("coinSelect").value;
- const info=element("chartInfo");
- const canvas=element("chart");
- const ctx=canvas.getContext("2d");
-
- info.textContent="Chargement du graphique...";
-
- try{
-
-  const d=await api(
-   "/api/prices?coin="+encodeURIComponent(coin)
-  );
-
-  const points=Array.isArray(d.points)?d.points:[];
-  ctx.clearRect(0,0,canvas.width,canvas.height);
-
-  const values=points
-   .map(p=>Number(p.prix))
-   .filter(Number.isFinite);
-
-  if(values.length<2){
-   info.textContent="Pas encore assez de données pour ce graphique.";
-   return;
-  }
-
-  const min=Math.min(...values);
-  const max=Math.max(...values);
-  const range=max-min||1;
-
-  ctx.strokeStyle="#30384c";
-  ctx.lineWidth=1;
-  ctx.beginPath();
-  ctx.moveTo(40,15);
-  ctx.lineTo(40,265);
-  ctx.lineTo(585,265);
-  ctx.stroke();
-
-  ctx.strokeStyle="#63e6be";
-  ctx.lineWidth=3;
-  ctx.beginPath();
-
-  values.forEach((v,i)=>{
-   const x=40+i*(545/(values.length-1));
-   const y=250-((v-min)/range)*220;
-
-   if(i===0)ctx.moveTo(x,y);
-   else ctx.lineTo(x,y);
-  });
-
-  ctx.stroke();
-
-  info.textContent=
-   coin+" : "+euro(values[values.length-1])+
-   " | "+values.length+" points enregistrés";
-
- }catch(erreur){
-  ctx.clearRect(0,0,canvas.width,canvas.height);
-  info.textContent=erreur.message;
- }
-}
-
-// ==========================================
-// HISTORIQUE
-// ==========================================
-
-async function loadHistory(){
-
- const box=element("historyList");
- box.textContent="Chargement...";
-
- try{
-
-  const d=await api("/api/history");
-  const items=Array.isArray(d.historique)?d.historique:[];
-
-  box.replaceChildren();
-
-  if(items.length===0){
-   const vide=document.createElement("div");
-   vide.className="empty";
-   vide.textContent="Aucune opération enregistrée.";
-   box.appendChild(vide);
-   return;
-  }
-
-  items.forEach(h=>{
-   ajouterLigne(
-    box,
-    String(h.action)+" "+String(h.coin),
-    euro(h.montant),
-    String(h.date||"")+" • "+
-    Number(h.quantite).toFixed(6)+" unités"
-   );
-  });
-
- }catch(erreur){
-  box.textContent=erreur.message;
- }
-}
-
-// ==========================================
-// PERFORMANCE
-// ==========================================
-
-async function loadPerformance(){
-
- const d=await api("/api/performance");
-
- element("startCapital").textContent=euro(d.capital_depart);
- element("currentCapital").textContent=euro(d.valeur_actuelle);
-
- const resultat=element("performanceResult");
- resultat.textContent=euro(d.resultat);
- resultat.className="value "+couleur(d.resultat);
-
- const variation=element("variation");
- variation.textContent=Number(d.variation).toFixed(2)+" %";
- variation.className="value "+couleur(d.variation);
-}
-
-// ==========================================
-// ACTUALISATION AUTOMATIQUE
-// ==========================================
-
-async function refreshAll(){
-
- // Évite deux actualisations simultanées.
- if(actualisationEnCours)return;
-
- actualisationEnCours=true;
- element("refreshButton").disabled=true;
-
- try{
-
-  status("Actualisation automatique...");
-
-  // Toujours actualiser le tableau de bord.
-  await loadDashboard();
-
-  // Actualiser également l'onglet actuellement affiché.
-  const section=document.querySelector(".section.active");
-
-  if(section?.id==="charts"){
-   await loadChart();
-  }
-
-  if(section?.id==="history"){
-   await loadHistory();
-  }
-
-  if(section?.id==="performance"){
-   await loadPerformance();
-  }
-
-  const maintenant=new Date().toLocaleTimeString("fr-FR");
-
-  status("Connecté • Dernière actualisation : "+maintenant+
-   " • Prochaine dans 30 secondes");
-
- }catch(erreur){
-
-  afficherErreur(erreur);
-
- }finally{
-
-  actualisationEnCours=false;
-  element("refreshButton").disabled=false;
-
- }
-}
-
-// ==========================================
-// ÉVÉNEMENTS
-// ==========================================
-
-document.querySelectorAll("nav button[data-section]").forEach(button=>{
- button.addEventListener("click",()=>{
-  showSection(button.dataset.section,button);
- });
+document.querySelectorAll(".nav-btn").forEach(button => {
+ button.addEventListener("click", () => showPage(button.dataset.page, button));
 });
 
-element("refreshButton").addEventListener("click",refreshAll);
-element("refreshDashboard").addEventListener("click",refreshAll);
-element("coinSelect").addEventListener("change",loadChart);
+async function loadPage(id) {
+ try {
+  if (id === "portfolio") await loadPortfolio();
+  if (id === "charts") await loadChart();
+  if (id === "history") await loadHistory();
+  if (id === "performance") await loadPerformance();
+  if (id === "decisions") await loadDecisions();
+  if (id === "risk") await loadRisk();
+  if (id === "validation") await loadValidation();
+  if (id === "traders") await loadTraders();
+ } catch (error) {
+  setStatus(error.message);
+ }
+}
 
-// ==========================================
-// DÉMARRAGE
-// ==========================================
+// =====================================================
+// DASHBOARD
+// =====================================================
 
-// Première actualisation immédiate.
+async function loadDashboard() {
+ const d = await api("/api/dashboard");
+ lastDashboard = d;
+
+ setText("total", euro(d.valeur_totale));
+ setText("profit", euro(d.resultat));
+ $("profit").className = "card-value " + signClass(d.resultat);
+
+ setText("variation", pct(d.variation));
+ $("variation").className = "card-foot " + signClass(d.variation);
+
+ setText("cash", euro(d.solde));
+ setText("positionCount", Array.isArray(d.positions) ? d.positions.length : 0);
+ setText("botState", d.actif ? "ACTIF" : "EN PAUSE");
+ $("botState").className = "card-value " + (d.actif ? "green" : "gold");
+
+ const freshness = Object.values(d.prix || {}).map(p => Number(p.age_secondes)).filter(Number.isFinite);
+ if (freshness.length) {
+  const age = Math.max(...freshness);
+  setText("dataFreshness", age > 120 ? "ANCIENNES" : "À JOUR");
+  $("dataFreshness").className = "card-value " + (age > 120 ? "red" : "green");
+  setText("dataFreshnessDetail", "Cours le plus ancien : "+Math.round(age)+" secondes");
+ } else {
+  setText("dataFreshness", "INDISPONIBLE");
+  setText("dataFreshnessDetail", "Aucun cours enregistré");
+ }
+
+ const tbody = $("dashboardPositions");
+ tbody.replaceChildren();
+
+ const positions = (d.positions || []).filter(p => Number(p.quantite) > 0);
+
+ if (!positions.length) {
+  emptyRow(tbody, 5, "Aucune position disponible.");
+ } else {
+  positions.forEach(p => {
+   const tr = document.createElement("tr");
+   makeCell(tr, p.coin, "coin-name");
+   makeCell(tr, number(p.quantite, 8));
+   makeCell(tr, euro(p.prix));
+   makeCell(tr, euro(p.valeur));
+   makeCell(tr, euro(p.resultat), signClass(p.resultat));
+   tbody.appendChild(tr);
+  });
+ }
+}
+
+// =====================================================
+// PORTEFEUILLE
+// =====================================================
+
+async function loadPortfolio() {
+ const d = lastDashboard || await api("/api/dashboard");
+
+ setText("portfolioCash", euro(d.solde));
+ setText("portfolioValue", euro(d.valeur_positions));
+ setText("portfolioTotal", euro(d.valeur_totale));
+
+ const tbody = $("portfolioRows");
+ tbody.replaceChildren();
+
+ const positions = (d.positions || []).filter(p => Number(p.quantite) > 0);
+
+ if (!positions.length) {
+  emptyRow(tbody, 6, "Aucune crypto détenue.");
+  return;
+ }
+
+ positions.forEach(p => {
+  const tr = document.createElement("tr");
+  makeCell(tr, p.coin, "coin-name");
+  makeCell(tr, number(p.quantite, 8));
+  makeCell(tr, euro(p.prix));
+  makeCell(tr, euro(p.valeur));
+  makeCell(tr, euro(p.cout_total));
+  makeCell(tr, euro(p.resultat), signClass(p.resultat));
+  tbody.appendChild(tr);
+ });
+}
+
+// =====================================================
+// GRAPHIQUE
+// =====================================================
+
+function drawChart(points) {
+ const canvas = $("chart");
+ const ctx = canvas.getContext("2d");
+
+ const width = canvas.width;
+ const height = canvas.height;
+
+ ctx.clearRect(0, 0, width, height);
+
+ const values = points.map(p => Number(p.prix)).filter(Number.isFinite);
+
+ if (values.length < 2) {
+  $("chartInfo").textContent = "Pas assez de points historiques pour tracer ce graphique.";
+  return;
+ }
+
+ const min = Math.min(...values);
+ const max = Math.max(...values);
+ const range = max - min || 1;
+
+ const left = 65;
+ const right = width - 20;
+ const top = 25;
+ const bottom = height - 45;
+
+ ctx.strokeStyle = "#263248";
+ ctx.lineWidth = 1;
+
+ for (let i=0; i<5; i++) {
+  const y = top + (bottom-top)*i/4;
+  ctx.beginPath();
+  ctx.moveTo(left, y);
+  ctx.lineTo(right, y);
+  ctx.stroke();
+ }
+
+ ctx.fillStyle = "#8794aa";
+ ctx.font = "13px Arial";
+
+ for (let i=0; i<5; i++) {
+  const value = max - range*i/4;
+  const y = top + (bottom-top)*i/4;
+  ctx.fillText(number(value, 2), 5, y+4);
+ }
+
+ ctx.beginPath();
+
+ values.forEach((value, i) => {
+  const x = left + i*(right-left)/(values.length-1);
+  const y = bottom - ((value-min)/range)*(bottom-top);
+
+  if (i===0) ctx.moveTo(x,y);
+  else ctx.lineTo(x,y);
+ });
+
+ ctx.strokeStyle = "#35d6a0";
+ ctx.lineWidth = 3;
+ ctx.stroke();
+
+ const lastX = right;
+ const lastY = bottom - ((values[values.length-1]-min)/range)*(bottom-top);
+
+ ctx.beginPath();
+ ctx.arc(lastX, lastY, 5, 0, Math.PI*2);
+ ctx.fillStyle = "#35d6a0";
+ ctx.fill();
+
+ setText("chartPrice", euro(values[values.length-1]));
+ setText("chartPoints", values.length);
+}
+
+async function loadChart() {
+ const requestId = ++chartRequestId;
+ const coin = $("coinSelect").value;
+ const period = $("periodSelect").value;
+
+ $("chartInfo").textContent = "Chargement des données...";
+
+ try {
+  const d = await api(
+   "/api/prices?coin="+encodeURIComponent(coin)+
+   "&periode="+encodeURIComponent(period)
+  );
+
+  if (requestId !== chartRequestId) return;
+
+  drawChart(d.points || []);
+  $("chartInfo").textContent =
+   coin+" • "+period+" • "+(d.nombre_points || 0)+" points historiques";
+ } catch (error) {
+  if (requestId === chartRequestId) $("chartInfo").textContent = error.message;
+ }
+}
+
+$("coinSelect").addEventListener("change", loadChart);
+$("periodSelect").addEventListener("change", loadChart);
+$("chartRefresh").addEventListener("click", loadChart);
+
+// =====================================================
+// HISTORIQUE
+// =====================================================
+
+async function loadHistory() {
+ const d = await api("/api/history?limite=200");
+ const tbody = $("historyRows");
+ tbody.replaceChildren();
+
+ const items = d.historique || [];
+
+ if (!items.length) {
+  emptyRow(tbody, 6, "Aucune opération enregistrée.");
+  return;
+ }
+
+ items.forEach(item => {
+  const tr = document.createElement("tr");
+  makeCell(tr, safeDate(item.date));
+  makeCell(tr, item.action, item.action === "ACHAT" ? "green" : "red");
+  makeCell(tr, item.coin);
+  makeCell(tr, number(item.quantite, 8));
+  makeCell(tr, euro(item.prix));
+  makeCell(tr, euro(item.montant));
+  tbody.appendChild(tr);
+ });
+}
+
+// =====================================================
+// PERFORMANCE
+// =====================================================
+
+async function loadPerformance() {
+ const d = await api("/api/performance");
+
+ setText("startCapital", euro(d.capital_depart));
+ setText("currentCapital", euro(d.valeur_actuelle));
+
+ setText("performanceResult", euro(d.resultat));
+ $("performanceResult").className = "card-value " + signClass(d.resultat);
+
+ setText("performanceVariation", pct(d.variation));
+ $("performanceVariation").className = "card-value " + signClass(d.variation);
+
+ setText("performanceFees", euro(d.frais_estimes));
+}
+
+// =====================================================
+// JOURNAL DES DÉCISIONS
+// =====================================================
+
+async function loadDecisions() {
+ const tbody = $("decisionRows");
+ tbody.replaceChildren();
+
+ try {
+  const d = await api("/api/decisions?limite=100");
+  const items = d.decisions || [];
+
+  if (!d.disponible || !items.length) {
+   emptyRow(tbody, 6, "Aucune décision disponible dans le journal.");
+   return;
+  }
+
+  items.forEach(item => {
+   const tr = document.createElement("tr");
+   makeCell(tr, safeDate(item.date));
+   makeCell(tr, item.coin);
+   makeCell(tr, item.decision);
+   makeCell(tr, item.score);
+   makeCell(tr, euro(item.prix));
+   makeCell(tr, item.raison);
+   tbody.appendChild(tr);
+  });
+ } catch (error) {
+  emptyRow(tbody, 6, "Journal indisponible : "+error.message);
+ }
+}
+
+// =====================================================
+// RISQUES
+// =====================================================
+
+async function loadRisk() {
+ const d = await api("/api/risk");
+
+ setText("drawdown", d.drawdown_max === null ? "--" : pct(d.drawdown_max));
+ setText("riskObservations", d.nombre_observations ?? "--");
+
+ const box = $("riskEvents");
+ box.replaceChildren();
+
+ if (!d.disponible) {
+  box.textContent = "Les données de risque ne sont pas encore disponibles.";
+  return;
+ }
+
+ const events = d.evenements || [];
+
+ if (!events.length) {
+  box.textContent = "Aucun événement de risque enregistré.";
+  box.className = "empty";
+  return;
+ }
+
+ box.className = "";
+
+ events.forEach(event => {
+  const row = document.createElement("div");
+  row.className = "metric";
+
+  const label = document.createElement("div");
+  label.className = "metric-label";
+  label.textContent = safeDate(event.date)+" • "+event.type;
+
+  const value = document.createElement("div");
+  value.className = "metric-value";
+  value.textContent = event.message || "Événement enregistré";
+
+  row.append(label, value);
+  box.appendChild(row);
+ });
+}
+
+// =====================================================
+// VALIDATION
+// =====================================================
+
+async function loadValidation() {
+ const d = await api("/api/validation");
+
+ setText("validationLevel", d.niveau_donnees || "Données indisponibles");
+ setText("validationMessage", d.validation_finale
+  ? "Validation disponible"
+  : "La stratégie n'est pas encore validée.");
+
+ setText("validationTrades", d.nombre_transactions ?? "--");
+ setText("validationDecisions", d.nombre_decisions ?? "--");
+ setText("validationFees", euro(d.frais_estimes));
+
+ setText("validationResult", euro(d.resultat));
+ setText("validationDrawdown", d.drawdown_max === null ? "--" : pct(d.drawdown_max));
+ setText("validationObservations", d.nombre_observations ?? "--");
+}
+
+// =====================================================
+// TRADERS HISTORIQUES
+// =====================================================
+
+async function loadTraders() {
+ const box = $("traderContent");
+
+ try {
+  const d = await api("/api/traders");
+  box.replaceChildren();
+
+  const message = document.createElement("div");
+  message.className = "empty";
+  message.textContent = d.message || "Aucune source historique configurée.";
+  box.appendChild(message);
+ } catch (error) {
+  box.textContent = "Données des traders indisponibles : "+error.message;
+ }
+}
+
+// =====================================================
+// ACTUALISATION
+// =====================================================
+
+async function refreshAll() {
+ if (busy) return;
+
+ busy = true;
+ $("refreshButton").disabled = true;
+
+ try {
+  await loadDashboard();
+
+  const active = document.querySelector(".page.active")?.id;
+  if (active && active !== "dashboard") await loadPage(active);
+
+  setStatus("Serveur connecté • Données actualisées à "+new Date().toLocaleTimeString("fr-FR"));
+ } catch (error) {
+  setStatus("Connexion : "+error.message);
+ } finally {
+  busy = false;
+  $("refreshButton").disabled = false;
+ }
+}
+
+$("refreshButton").addEventListener("click", refreshAll);
+
+// Horloge locale actualisée chaque seconde.
+// Les cours du marché ne sont pas récupérés chaque seconde.
+function updateClock() {
+ setText("clock", new Date().toLocaleTimeString("fr-FR"));
+}
+
+updateClock();
+setInterval(updateClock, 1000);
+
+// Actualisation des données selon le rythme de l'API.
 refreshAll();
-
-// Actualisation automatique toutes les 30 secondes.
-setInterval(refreshAll,INTERVALLE_ACTUALISATION);
+setInterval(refreshAll, API_INTERVAL);
 
 </script>
-
 </body>
 </html>
