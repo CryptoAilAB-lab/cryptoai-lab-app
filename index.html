@@ -6,113 +6,33 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#10131c">
 <title>CryptoAI LAB</title>
-
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 
 <style>
 *{box-sizing:border-box}
-
-body{
- margin:0;
- padding:20px;
- background:#10131c;
- color:white;
- font-family:Arial,sans-serif;
-}
-
+body{margin:0;padding:20px;background:#10131c;color:white;font-family:Arial,sans-serif}
 h1{color:#63e6be;margin:0}
 h3{margin-top:0}
-
 .subtitle{color:#9299aa;margin:7px 0 22px}
-
-.card{
- background:#1b2030;
- border:1px solid #30384c;
- border-radius:15px;
- padding:17px;
- margin-bottom:14px;
-}
-
+.card{background:#1b2030;border:1px solid #30384c;border-radius:15px;padding:17px;margin-bottom:14px}
 .label{color:#9299aa;font-size:13px}
 .value{font-size:25px;font-weight:bold;margin-top:8px}
 .small{font-size:13px;color:#9299aa;margin-top:8px}
 .green{color:#63e6be}
 .red{color:#ff7373}
-
-button{
- width:100%;
- padding:14px;
- margin:5px 0;
- border:0;
- border-radius:10px;
- background:#63e6be;
- color:#10131c;
- font-weight:bold;
- font-size:14px;
- cursor:pointer;
-}
-
+button{width:100%;padding:14px;margin:5px 0;border:0;border-radius:10px;background:#63e6be;color:#10131c;font-weight:bold;font-size:14px;cursor:pointer}
 button:disabled{opacity:.5}
-
-nav{
- display:grid;
- grid-template-columns:repeat(3,1fr);
- gap:7px;
- margin-bottom:16px;
-}
-
-nav button{
- padding:12px 5px;
- font-size:12px;
-}
-
-nav button.active{
- background:#63e6be;
- color:#10131c;
-}
-
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:16px}
+nav button{padding:12px 5px;font-size:12px}
+nav button.active{background:#63e6be;color:#10131c}
 .section{display:none}
 .section.active{display:block}
-
-.line{
- display:flex;
- justify-content:space-between;
- gap:10px;
- padding:12px 0;
- border-bottom:1px solid #30384c;
- font-size:14px;
-}
-
+.line{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid #30384c;font-size:14px}
 .line:last-child{border-bottom:0}
-
-#status{
- font-size:12px;
- color:#9299aa;
- margin:12px 0;
- overflow-wrap:anywhere;
-}
-
-canvas{
- display:block;
- width:100%;
- height:220px;
-}
-
-select{
- width:100%;
- padding:12px;
- background:#30384c;
- color:white;
- border:0;
- border-radius:9px;
- margin:10px 0;
-}
-
-.empty{
- color:#9299aa;
- font-size:14px;
- padding:12px 0;
-}
+#status{font-size:12px;color:#9299aa;margin:12px 0;overflow-wrap:anywhere}
+canvas{display:block;width:100%;height:220px}
+select{width:100%;padding:12px;background:#30384c;color:white;border:0;border-radius:9px;margin:10px 0}
+.empty{color:#9299aa;font-size:14px;padding:12px 0}
 </style>
 </head>
 
@@ -133,9 +53,7 @@ select{
 </nav>
 
 <!-- ACCUEIL -->
-
 <div id="dashboard" class="section active">
-
  <div class="card">
   <div class="label">Valeur totale du portefeuille virtuel</div>
   <div class="value" id="total">Chargement...</div>
@@ -161,7 +79,6 @@ select{
 </div>
 
 <!-- PORTEFEUILLE -->
-
 <div id="portfolio" class="section">
  <div class="card">
   <h3>Mon portefeuille</h3>
@@ -170,11 +87,9 @@ select{
 </div>
 
 <!-- GRAPHIQUES -->
-
 <div id="charts" class="section">
  <div class="card">
   <h3>Graphiques des prix</h3>
-
   <select id="coinSelect">
    <option value="BTC">BTC</option>
    <option value="ETH">ETH</option>
@@ -183,14 +98,12 @@ select{
    <option value="XRP">XRP</option>
    <option value="DOGE">DOGE</option>
   </select>
-
   <canvas id="chart" width="600" height="300"></canvas>
   <div id="chartInfo" class="small">Sélectionne une crypto.</div>
  </div>
 </div>
 
 <!-- HISTORIQUE -->
-
 <div id="history" class="section">
  <div class="card">
   <h3>Historique des opérations</h3>
@@ -199,26 +112,18 @@ select{
 </div>
 
 <!-- PERFORMANCE -->
-
 <div id="performance" class="section">
  <div class="card">
   <h3>Performances</h3>
-
   <div class="label">Capital de départ</div>
   <div class="value" id="startCapital">30 000 €</div>
-
   <br>
-
   <div class="label">Valeur actuelle</div>
   <div class="value" id="currentCapital">--</div>
-
   <br>
-
   <div class="label">Résultat</div>
   <div class="value" id="performanceResult">--</div>
-
   <br>
-
   <div class="label">Variation</div>
   <div class="value" id="variation">--</div>
  </div>
@@ -233,88 +138,84 @@ select{
 
 const telegramApp = window.Telegram?.WebApp;
 
-if (telegramApp) {
+if(telegramApp){
  telegramApp.ready();
  telegramApp.expand();
 }
 
 // ==========================================
-// API
+// CONFIGURATION API
 // ==========================================
 
-// Adresse actuelle du tunnel Cloudflare.
-// Si elle change, il faudra modifier cette adresse.
-
 const API = "https://rebel-grande-functionality-wrapping.trycloudflare.com";
-
 const initData = telegramApp?.initData || "";
+
+const INTERVALLE_ACTUALISATION = 30000;
+
+let actualisationEnCours = false;
 
 // ==========================================
 // OUTILS
 // ==========================================
 
 function euro(value){
- const number = Number(value || 0);
-
- return number.toLocaleString("fr-FR",{
+ return Number(value || 0).toLocaleString("fr-FR",{
   style:"currency",
   currency:"EUR"
  });
 }
 
 function couleur(value){
- return Number(value) >= 0 ? "green" : "red";
+ return Number(value)>=0 ? "green" : "red";
 }
 
 function status(message){
- document.getElementById("status").textContent = message;
+ document.getElementById("status").textContent=message;
 }
 
 function afficherErreur(erreur){
- const message = erreur?.message || "Erreur inconnue";
- status(message);
- console.error("CryptoAI LAB :", erreur);
+ status(erreur?.message || "Erreur inconnue");
+ console.error("CryptoAI LAB :",erreur);
 }
 
 function element(id){
  return document.getElementById(id);
 }
 
-function ajouterLigne(parent, gauche, droite, detail, resultat){
+function ajouterLigne(parent,gauche,droite,detail,resultat){
 
- const ligne = document.createElement("div");
- ligne.className = "line";
+ const ligne=document.createElement("div");
+ ligne.className="line";
 
- const blocGauche = document.createElement("div");
- const titre = document.createElement("strong");
+ const blocGauche=document.createElement("div");
+ const titre=document.createElement("strong");
 
- titre.textContent = gauche;
+ titre.textContent=gauche;
  blocGauche.appendChild(titre);
 
  if(detail){
-  const sousTitre = document.createElement("div");
-  sousTitre.className = "small";
-  sousTitre.textContent = detail;
+  const sousTitre=document.createElement("div");
+  sousTitre.className="small";
+  sousTitre.textContent=detail;
   blocGauche.appendChild(sousTitre);
  }
 
- const blocDroite = document.createElement("div");
- blocDroite.style.textAlign = "right";
+ const blocDroite=document.createElement("div");
+ blocDroite.style.textAlign="right";
 
- const valeur = document.createElement("strong");
- valeur.textContent = droite;
+ const valeur=document.createElement("strong");
+ valeur.textContent=droite;
  blocDroite.appendChild(valeur);
 
- if(resultat !== undefined){
-  const sousValeur = document.createElement("div");
-  sousValeur.className = "small " + couleur(resultat);
-  sousValeur.textContent = euro(resultat);
+ if(resultat!==undefined){
+  const sousValeur=document.createElement("div");
+  sousValeur.className="small "+couleur(resultat);
+  sousValeur.textContent=euro(resultat);
   blocDroite.appendChild(sousValeur);
  }
 
  ligne.appendChild(blocGauche);
  ligne.appendChild(blocDroite);
-
  parent.appendChild(ligne);
 }
 
@@ -325,9 +226,7 @@ function ajouterLigne(parent, gauche, droite, detail, resultat){
 async function api(path){
 
  if(!telegramApp){
-  throw new Error(
-   "Telegram WebApp n'est pas disponible."
-  );
+  throw new Error("Telegram WebApp n'est pas disponible.");
  }
 
  if(!initData){
@@ -336,15 +235,12 @@ async function api(path){
   );
  }
 
- const controller = new AbortController();
- const timeout = setTimeout(
-  () => controller.abort(),
-  15000
- );
+ const controller=new AbortController();
+ const timeout=setTimeout(()=>controller.abort(),15000);
 
  try{
 
-  const response = await fetch(API + path,{
+  const response=await fetch(API+path,{
    method:"GET",
    headers:{
     "X-Telegram-Init-Data":initData
@@ -353,25 +249,19 @@ async function api(path){
    cache:"no-store"
   });
 
-  const texte = await response.text();
-
+  const texte=await response.text();
   let donnees;
 
   try{
-   donnees = texte ? JSON.parse(texte) : {};
+   donnees=texte ? JSON.parse(texte) : {};
   }catch{
-   throw new Error(
-    "Réponse API invalide. Vérifie que le serveur fonctionne."
-   );
+   throw new Error("Réponse API invalide.");
   }
 
   if(!response.ok){
-
-   const detail = donnees.detail || donnees.message ||
-    "Erreur inconnue";
-
    throw new Error(
-    "Erreur API " + response.status + " : " + detail
+    "Erreur API "+response.status+" : "+
+    (donnees.detail || donnees.message || "Erreur inconnue")
    );
   }
 
@@ -379,7 +269,7 @@ async function api(path){
 
  }catch(erreur){
 
-  if(erreur.name === "AbortError"){
+  if(erreur.name==="AbortError"){
    throw new Error("Le serveur met trop de temps à répondre.");
   }
 
@@ -408,153 +298,122 @@ function showSection(id,button){
 
  if(button){
   button.classList.add("active");
- }else{
-  const navButton = document.querySelector(
-   'nav button[data-section="' + id + '"]'
-  );
-
-  if(navButton) navButton.classList.add("active");
  }
 
- if(id === "charts") loadChart();
- if(id === "history") loadHistory();
- if(id === "performance") loadPerformance();
+ if(id==="charts")loadChart();
+ if(id==="history")loadHistory();
+ if(id==="performance")loadPerformance();
 }
 
 // ==========================================
-// DASHBOARD
+// DASHBOARD ET PORTEFEUILLE
 // ==========================================
 
 async function loadDashboard(){
 
- const d = await api("/api/dashboard");
+ const d=await api("/api/dashboard");
 
- element("total").textContent = euro(d.valeur_totale);
- element("cash").textContent = euro(d.solde);
- element("invested").textContent = euro(d.valeur_positions);
+ element("total").textContent=euro(d.valeur_totale);
+ element("cash").textContent=euro(d.solde);
+ element("invested").textContent=euro(d.valeur_positions);
 
- const profit = element("profit");
+ const profit=element("profit");
+ profit.textContent="Résultat : "+euro(d.resultat);
+ profit.className="small "+couleur(d.resultat);
 
- profit.textContent = "Résultat : " + euro(d.resultat);
- profit.className = "small " + couleur(d.resultat);
-
- element("botState").textContent =
+ element("botState").textContent=
   d.actif ? "Actif" : "En pause";
 
- const positions = element("positions");
+ const positions=element("positions");
  positions.replaceChildren();
 
- if(!Array.isArray(d.positions) || d.positions.length === 0){
+ if(!Array.isArray(d.positions)||d.positions.length===0){
 
-  const vide = document.createElement("div");
-  vide.className = "empty";
-  vide.textContent = "Aucune crypto détenue pour le moment.";
+  const vide=document.createElement("div");
+  vide.className="empty";
+  vide.textContent="Aucune crypto détenue pour le moment.";
   positions.appendChild(vide);
 
  }else{
 
   d.positions.forEach(p=>{
-
    ajouterLigne(
     positions,
     String(p.coin),
     euro(p.valeur),
-    Number(p.quantite).toFixed(8) + " unités",
+    Number(p.quantite).toFixed(8)+" unités",
     p.resultat
    );
-
   });
 
  }
 }
 
 // ==========================================
-// GRAPHIQUE
+// GRAPHIQUES
 // ==========================================
 
 async function loadChart(){
 
- const coin = element("coinSelect").value;
- const info = element("chartInfo");
- const canvas = element("chart");
- const ctx = canvas.getContext("2d");
+ const coin=element("coinSelect").value;
+ const info=element("chartInfo");
+ const canvas=element("chart");
+ const ctx=canvas.getContext("2d");
 
- info.textContent = "Chargement du graphique...";
+ info.textContent="Chargement du graphique...";
 
  try{
 
-  const d = await api(
-   "/api/prices?coin=" + encodeURIComponent(coin)
+  const d=await api(
+   "/api/prices?coin="+encodeURIComponent(coin)
   );
 
-  const points = Array.isArray(d.points) ? d.points : [];
-
+  const points=Array.isArray(d.points)?d.points:[];
   ctx.clearRect(0,0,canvas.width,canvas.height);
 
-  if(points.length < 2){
-
-   info.textContent =
-    "Pas encore assez de données pour ce graphique.";
-
-   return;
-  }
-
-  const values = points
+  const values=points
    .map(p=>Number(p.prix))
    .filter(Number.isFinite);
 
-  if(values.length < 2){
-   info.textContent = "Données de prix indisponibles.";
+  if(values.length<2){
+   info.textContent="Pas encore assez de données pour ce graphique.";
    return;
   }
 
-  const min = Math.min(...values);
-  const max = Math.max(...values);
-  const range = max - min || 1;
+  const min=Math.min(...values);
+  const max=Math.max(...values);
+  const range=max-min||1;
 
-  // Axes
-
-  ctx.strokeStyle = "#30384c";
-  ctx.lineWidth = 1;
+  ctx.strokeStyle="#30384c";
+  ctx.lineWidth=1;
   ctx.beginPath();
   ctx.moveTo(40,15);
   ctx.lineTo(40,265);
   ctx.lineTo(585,265);
   ctx.stroke();
 
-  // Ligne du prix
-
-  ctx.strokeStyle = "#63e6be";
-  ctx.lineWidth = 3;
+  ctx.strokeStyle="#63e6be";
+  ctx.lineWidth=3;
   ctx.beginPath();
 
   values.forEach((v,i)=>{
+   const x=40+i*(545/(values.length-1));
+   const y=250-((v-min)/range)*220;
 
-   const x = 40 + i * (545 / (values.length - 1));
-   const y = 250 - ((v - min) / range) * 220;
-
-   if(i === 0){
-    ctx.moveTo(x,y);
-   }else{
-    ctx.lineTo(x,y);
-   }
-
+   if(i===0)ctx.moveTo(x,y);
+   else ctx.lineTo(x,y);
   });
 
   ctx.stroke();
 
-  info.textContent =
-   coin + " : " +
-   euro(values[values.length - 1]) +
-   " | " + values.length + " points enregistrés";
+  info.textContent=
+   coin+" : "+euro(values[values.length-1])+
+   " | "+values.length+" points enregistrés";
 
  }catch(erreur){
-
   ctx.clearRect(0,0,canvas.width,canvas.height);
-  info.textContent = erreur.message;
-
+  info.textContent=erreur.message;
  }
-
 }
 
 // ==========================================
@@ -563,45 +422,37 @@ async function loadChart(){
 
 async function loadHistory(){
 
- const box = element("historyList");
- box.textContent = "Chargement...";
+ const box=element("historyList");
+ box.textContent="Chargement...";
 
  try{
 
-  const d = await api("/api/history");
-  const items = Array.isArray(d.historique) ?
-   d.historique : [];
+  const d=await api("/api/history");
+  const items=Array.isArray(d.historique)?d.historique:[];
 
   box.replaceChildren();
 
-  if(items.length === 0){
-
-   const vide = document.createElement("div");
-   vide.className = "empty";
-   vide.textContent = "Aucune opération enregistrée.";
-
+  if(items.length===0){
+   const vide=document.createElement("div");
+   vide.className="empty";
+   vide.textContent="Aucune opération enregistrée.";
    box.appendChild(vide);
    return;
   }
 
   items.forEach(h=>{
-
    ajouterLigne(
     box,
-    String(h.action) + " " + String(h.coin),
+    String(h.action)+" "+String(h.coin),
     euro(h.montant),
-    String(h.date || "") +
-    " • " + Number(h.quantite).toFixed(6) + " unités"
+    String(h.date||"")+" • "+
+    Number(h.quantite).toFixed(6)+" unités"
    );
-
   });
 
  }catch(erreur){
-
-  box.textContent = erreur.message;
-
+  box.textContent=erreur.message;
  }
-
 }
 
 // ==========================================
@@ -610,67 +461,58 @@ async function loadHistory(){
 
 async function loadPerformance(){
 
- try{
+ const d=await api("/api/performance");
 
-  const d = await api("/api/performance");
+ element("startCapital").textContent=euro(d.capital_depart);
+ element("currentCapital").textContent=euro(d.valeur_actuelle);
 
-  element("startCapital").textContent =
-   euro(d.capital_depart);
+ const resultat=element("performanceResult");
+ resultat.textContent=euro(d.resultat);
+ resultat.className="value "+couleur(d.resultat);
 
-  element("currentCapital").textContent =
-   euro(d.valeur_actuelle);
-
-  const result = element("performanceResult");
-
-  result.textContent = euro(d.resultat);
-  result.className = "value " + couleur(d.resultat);
-
-  const variation = element("variation");
-
-  variation.textContent =
-   Number(d.variation).toFixed(2) + " %";
-
-  variation.className =
-   "value " + couleur(d.variation);
-
- }catch(erreur){
-
-  afficherErreur(erreur);
-
- }
-
+ const variation=element("variation");
+ variation.textContent=Number(d.variation).toFixed(2)+" %";
+ variation.className="value "+couleur(d.variation);
 }
 
 // ==========================================
-// ACTUALISATION
+// ACTUALISATION AUTOMATIQUE
 // ==========================================
 
 async function refreshAll(){
 
- const button = element("refreshButton");
+ // Évite deux actualisations simultanées.
+ if(actualisationEnCours)return;
 
- button.disabled = true;
- status("Actualisation des données...");
+ actualisationEnCours=true;
+ element("refreshButton").disabled=true;
 
  try{
 
+  status("Actualisation automatique...");
+
+  // Toujours actualiser le tableau de bord.
   await loadDashboard();
 
-  const section = document.querySelector(".section.active");
+  // Actualiser également l'onglet actuellement affiché.
+  const section=document.querySelector(".section.active");
 
-  if(section?.id === "charts"){
+  if(section?.id==="charts"){
    await loadChart();
   }
 
-  if(section?.id === "history"){
+  if(section?.id==="history"){
    await loadHistory();
   }
 
-  if(section?.id === "performance"){
+  if(section?.id==="performance"){
    await loadPerformance();
   }
 
-  status("Données actualisées.");
+  const maintenant=new Date().toLocaleTimeString("fr-FR");
+
+  status("Connecté • Dernière actualisation : "+maintenant+
+   " • Prochaine dans 30 secondes");
 
  }catch(erreur){
 
@@ -678,10 +520,10 @@ async function refreshAll(){
 
  }finally{
 
-  button.disabled = false;
+  actualisationEnCours=false;
+  element("refreshButton").disabled=false;
 
  }
-
 }
 
 // ==========================================
@@ -689,35 +531,24 @@ async function refreshAll(){
 // ==========================================
 
 document.querySelectorAll("nav button[data-section]").forEach(button=>{
-
  button.addEventListener("click",()=>{
-
   showSection(button.dataset.section,button);
-
  });
-
 });
 
-element("refreshButton").addEventListener(
- "click",
- refreshAll
-);
-
-element("refreshDashboard").addEventListener(
- "click",
- refreshAll
-);
-
-element("coinSelect").addEventListener(
- "change",
- loadChart
-);
+element("refreshButton").addEventListener("click",refreshAll);
+element("refreshDashboard").addEventListener("click",refreshAll);
+element("coinSelect").addEventListener("change",loadChart);
 
 // ==========================================
 // DÉMARRAGE
 // ==========================================
 
+// Première actualisation immédiate.
 refreshAll();
+
+// Actualisation automatique toutes les 30 secondes.
+setInterval(refreshAll,INTERVALLE_ACTUALISATION);
 
 </script>
 
