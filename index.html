@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CryptoAI LAB</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px;
+      background: #10131c;
+      color: white;
+      font-family: Arial, sans-serif;
+    }
+    h1 { color: #63e6be; margin-bottom: 5px; }
+    .subtitle { color: #9299aa; margin-bottom: 25px; }
+    .card {
+      background: #1b2030;
+      border: 1px solid #30384c;
+      border-radius: 15px;
+      padding: 18px;
+      margin-bottom: 15px;
+    }
+    .label { color: #9299aa; font-size: 13px; }
+    .value { font-size: 25px; font-weight: bold; margin-top: 8px; }
+    button {
+      width: 100%;
+      padding: 15px;
+      margin: 6px 0;
+      border: 0;
+      border-radius: 10px;
+      background: #63e6be;
+      color: #10131c;
+      font-weight: bold;
+      font-size: 15px;
+    }
+    .secondary { background: #30384c; color: white; }
+    #status { color: #9299aa; font-size: 12px; margin-top: 15px; }
+  </style>
+</head>
+<body>
+  <h1>CryptoAI LAB</h1>
+  <div class="subtitle">Tableau de bord de simulation</div>
+
+  <div class="card">
+    <div class="label">Capital virtuel</div>
+    <div class="value">30 000,00 €</div>
+  </div>
+
+  <div class="card">
+    <div class="label">État du bot</div>
+    <div class="value">Simulation</div>
+    <div id="status">Interface créée — connexion au bot à configurer.</div>
+  </div>
+
+  <button onclick="telegramApp.close()">Fermer</button>
+  <button class="secondary" onclick="alert('La connexion au portefeuille sera ajoutée ensuite.')">Portefeuille</button>
+  <button class="secondary" onclick="alert('Les graphiques seront ajoutés ensuite.')">Graphiques</button>
+  <button class="secondary" onclick="alert('L’historique sera ajouté ensuite.')">Historique</button>
+
+  <script>
+    const telegramApp = window.Telegram.WebApp;
+    telegramApp.ready();
+    telegramApp.expand();
+  </script>
+</body>
+</html>
