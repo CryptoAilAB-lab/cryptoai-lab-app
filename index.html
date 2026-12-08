@@ -1,69 +1,361 @@
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CryptoAI LAB</title>
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      padding: 20px;
-      background: #10131c;
-      color: white;
-      font-family: Arial, sans-serif;
-    }
-    h1 { color: #63e6be; margin-bottom: 5px; }
-    .subtitle { color: #9299aa; margin-bottom: 25px; }
-    .card {
-      background: #1b2030;
-      border: 1px solid #30384c;
-      border-radius: 15px;
-      padding: 18px;
-      margin-bottom: 15px;
-    }
-    .label { color: #9299aa; font-size: 13px; }
-    .value { font-size: 25px; font-weight: bold; margin-top: 8px; }
-    button {
-      width: 100%;
-      padding: 15px;
-      margin: 6px 0;
-      border: 0;
-      border-radius: 10px;
-      background: #63e6be;
-      color: #10131c;
-      font-weight: bold;
-      font-size: 15px;
-    }
-    .secondary { background: #30384c; color: white; }
-    #status { color: #9299aa; font-size: 12px; margin-top: 15px; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CryptoAI LAB</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;padding:20px;
+ background:#10131c;color:white;
+ font-family:Arial,sans-serif;
+}
+h1{color:#63e6be;margin:0}
+.subtitle{color:#9299aa;margin:7px 0 22px}
+.card{
+ background:#1b2030;border:1px solid #30384c;
+ border-radius:15px;padding:17px;margin-bottom:14px;
+}
+.label{color:#9299aa;font-size:13px}
+.value{font-size:25px;font-weight:bold;margin-top:8px}
+.small{font-size:13px;color:#9299aa;margin-top:8px}
+.green{color:#63e6be}
+.red{color:#ff7373}
+button{
+ width:100%;padding:14px;margin:5px 0;
+ border:0;border-radius:10px;
+ background:#63e6be;color:#10131c;
+ font-weight:bold;font-size:14px;
+}
+.secondary{background:#30384c;color:white}
+button:disabled{opacity:.5}
+nav{
+ display:grid;grid-template-columns:repeat(3,1fr);
+ gap:7px;margin-bottom:16px;
+}
+nav button{padding:12px 5px;font-size:12px}
+nav button.active{background:#63e6be;color:#10131c}
+.section{display:none}
+.section.active{display:block}
+.line{
+ display:flex;justify-content:space-between;
+ gap:10px;padding:12px 0;
+ border-bottom:1px solid #30384c;
+ font-size:14px;
+}
+.line:last-child{border-bottom:0}
+#status{font-size:12px;color:#9299aa;margin:12px 0}
+canvas{width:100%;height:220px}
+select{
+ width:100%;padding:12px;background:#30384c;
+ color:white;border:0;border-radius:9px;margin:10px 0;
+}
+</style>
 </head>
+
 <body>
-  <h1>CryptoAI LAB</h1>
-  <div class="subtitle">Tableau de bord de simulation</div>
 
-  <div class="card">
-    <div class="label">Capital virtuel</div>
-    <div class="value">30 000,00 €</div>
-  </div>
+<h1>CryptoAI LAB</h1>
+<div class="subtitle">Tableau de bord de simulation</div>
 
-  <div class="card">
-    <div class="label">État du bot</div>
-    <div class="value">Simulation</div>
-    <div id="status">Interface créée — connexion au bot à configurer.</div>
-  </div>
+<div id="status">Connexion en cours...</div>
 
-  <button onclick="telegramApp.close()">Fermer</button>
-  <button class="secondary" onclick="alert('La connexion au portefeuille sera ajoutée ensuite.')">Portefeuille</button>
-  <button class="secondary" onclick="alert('Les graphiques seront ajoutés ensuite.')">Graphiques</button>
-  <button class="secondary" onclick="alert('L’historique sera ajouté ensuite.')">Historique</button>
+<nav>
+<button class="active" onclick="showSection('dashboard',this)">Accueil</button>
+<button onclick="showSection('portfolio',this)">Portefeuille</button>
+<button onclick="showSection('charts',this)">Graphiques</button>
+<button onclick="showSection('history',this)">Historique</button>
+<button onclick="showSection('performance',this)">Performance</button>
+<button onclick="refreshAll()">Actualiser</button>
+</nav>
 
-  <script>
-    const telegramApp = window.Telegram.WebApp;
-    telegramApp.ready();
-    telegramApp.expand();
-  </script>
+<!-- ACCUEIL -->
+<div id="dashboard" class="section active">
+
+ <div class="card">
+  <div class="label">Valeur totale du portefeuille virtuel</div>
+  <div class="value" id="total">Chargement...</div>
+  <div class="small" id="profit">Résultat : --</div>
+ </div>
+
+ <div class="card">
+  <div class="label">Solde disponible</div>
+  <div class="value" id="cash">--</div>
+ </div>
+
+ <div class="card">
+  <div class="label">Valeur des cryptos détenues</div>
+  <div class="value" id="invested">--</div>
+ </div>
+
+ <div class="card">
+  <div class="label">État de l'automatisation</div>
+  <div class="value" id="botState">--</div>
+ </div>
+
+ <button onclick="refreshAll()">Actualiser les données</button>
+</div>
+
+<!-- PORTEFEUILLE -->
+<div id="portfolio" class="section">
+ <div class="card">
+  <h3>Mon portefeuille</h3>
+  <div id="positions">Chargement...</div>
+ </div>
+</div>
+
+<!-- GRAPHIQUES -->
+<div id="charts" class="section">
+ <div class="card">
+  <h3>Graphiques des prix</h3>
+  <select id="coinSelect" onchange="loadChart()">
+   <option>BTC</option>
+   <option>ETH</option>
+   <option>SOL</option>
+   <option>BNB</option>
+   <option>XRP</option>
+   <option>DOGE</option>
+  </select>
+  <canvas id="chart" width="600" height="300"></canvas>
+  <div id="chartInfo" class="small">Sélectionne une crypto.</div>
+ </div>
+</div>
+
+<!-- HISTORIQUE -->
+<div id="history" class="section">
+ <div class="card">
+  <h3>Historique des opérations</h3>
+  <div id="historyList">Chargement...</div>
+ </div>
+</div>
+
+<!-- PERFORMANCE -->
+<div id="performance" class="section">
+ <div class="card">
+  <h3>Performances</h3>
+  <div class="label">Capital de départ</div>
+  <div class="value" id="startCapital">30 000 €</div>
+  <br>
+  <div class="label">Valeur actuelle</div>
+  <div class="value" id="currentCapital">--</div>
+  <br>
+  <div class="label">Résultat</div>
+  <div class="value" id="performanceResult">--</div>
+  <br>
+  <div class="label">Variation</div>
+  <div class="value" id="variation">--</div>
+ </div>
+</div>
+
+<script>
+const telegramApp = window.Telegram.WebApp;
+telegramApp.ready();
+telegramApp.expand();
+
+// Adresse de ton API Cloudflare
+const API = "https://tops-composition-included-invitation.trycloudflare.com";
+
+const initData = telegramApp.initData;
+
+function euro(value){
+ return Number(value || 0).toLocaleString("fr-FR",{
+  style:"currency",currency:"EUR"
+ });
+}
+
+function couleur(value){
+ return Number(value)>=0 ? "green" : "red";
+}
+
+function status(message){
+ document.getElementById("status").textContent=message;
+}
+
+async function api(path){
+ if(!initData){
+  throw new Error("Ouvre cette application depuis Telegram avec le bouton du bot.");
+ }
+
+ const response=await fetch(API+path,{
+  method:"GET",
+  headers:{
+   "X-Telegram-Init-Data":initData
+  }
+ });
+
+ if(!response.ok){
+  const detail=await response.text();
+  throw new Error("Erreur API "+response.status+": "+detail);
+ }
+
+ return await response.json();
+}
+
+function showSection(id,button){
+ document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
+
+ document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+ if(button)button.classList.add("active");
+
+ if(id==="charts")loadChart();
+ if(id==="history")loadHistory();
+ if(id==="performance")loadPerformance();
+}
+
+async function loadDashboard(){
+ const d=await api("/api/dashboard");
+
+ document.getElementById("total").textContent=euro(d.valeur_totale);
+ document.getElementById("cash").textContent=euro(d.solde);
+ document.getElementById("invested").textContent=euro(d.valeur_positions);
+
+ const profit=document.getElementById("profit");
+ profit.textContent="Résultat : "+euro(d.resultat);
+ profit.className="small "+couleur(d.resultat);
+
+ document.getElementById("botState").textContent=
+ d.actif ? "Actif" : "En pause";
+
+ const positions=document.getElementById("positions");
+
+ if(!d.positions.length){
+  positions.textContent="Aucune crypto détenue pour le moment.";
+ }else{
+  positions.innerHTML=d.positions.map(p=>`
+   <div class="line">
+    <div>
+     <strong>${p.coin}</strong>
+     <div class="small">${Number(p.quantite).toFixed(8)} unités</div>
+    </div>
+    <div style="text-align:right">
+     <strong>${euro(p.valeur)}</strong>
+     <div class="${couleur(p.resultat)} small">
+      ${euro(p.resultat)}
+     </div>
+    </div>
+   </div>
+  `).join("");
+ }
+}
+
+async function loadChart(){
+ const coin=document.getElementById("coinSelect").value;
+ const info=document.getElementById("chartInfo");
+ info.textContent="Chargement du graphique...";
+
+ try{
+  const d=await api("/api/prices?coin="+coin);
+  const points=d.points || [];
+  const canvas=document.getElementById("chart");
+  const ctx=canvas.getContext("2d");
+
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+
+  if(points.length<2){
+   info.textContent="Pas encore assez de données pour ce graphique.";
+   return;
+  }
+
+  const values=points.map(p=>Number(p.prix));
+  const min=Math.min(...values);
+  const max=Math.max(...values);
+  const range=max-min || 1;
+
+  ctx.strokeStyle="#30384c";
+  ctx.lineWidth=1;
+  ctx.beginPath();
+  ctx.moveTo(40,15);
+  ctx.lineTo(40,265);
+  ctx.lineTo(585,265);
+  ctx.stroke();
+
+  ctx.strokeStyle="#63e6be";
+  ctx.lineWidth=3;
+  ctx.beginPath();
+
+  values.forEach((v,i)=>{
+   const x=40+i*(545/(values.length-1));
+   const y=250-((v-min)/range)*220;
+   if(i===0)ctx.moveTo(x,y);
+   else ctx.lineTo(x,y);
+  });
+
+  ctx.stroke();
+
+  info.textContent=
+   coin+" : "+euro(values[values.length-1])+
+   " | "+points.length+" points enregistrés";
+ }catch(e){
+  info.textContent=e.message;
+ }
+}
+
+async function loadHistory(){
+ const box=document.getElementById("historyList");
+ box.textContent="Chargement...";
+
+ try{
+  const d=await api("/api/history");
+  const items=d.historique || [];
+
+  if(!items.length){
+   box.textContent="Aucune opération enregistrée.";
+   return;
+  }
+
+  box.innerHTML=items.map(h=>`
+   <div class="line">
+    <div>
+     <strong>${h.action} ${h.coin}</strong>
+     <div class="small">${h.date || ""}</div>
+    </div>
+    <div style="text-align:right">
+     <strong>${euro(h.montant)}</strong>
+     <div class="small">${Number(h.quantite).toFixed(6)}</div>
+    </div>
+   </div>
+  `).join("");
+ }catch(e){
+  box.textContent=e.message;
+ }
+}
+
+async function loadPerformance(){
+ try{
+  const d=await api("/api/performance");
+
+  document.getElementById("startCapital").textContent=euro(d.capital_depart);
+  document.getElementById("currentCapital").textContent=euro(d.valeur_actuelle);
+
+  const result=document.getElementById("performanceResult");
+  result.textContent=euro(d.resultat);
+  result.className="value "+couleur(d.resultat);
+
+  const variation=document.getElementById("variation");
+  variation.textContent=Number(d.variation).toFixed(2)+" %";
+  variation.className="value "+couleur(d.variation);
+ }catch(e){
+  status(e.message);
+ }
+}
+
+async function refreshAll(){
+ status("Actualisation des données...");
+ try{
+  await loadDashboard();
+  status("Données actualisées.");
+ }catch(e){
+  status(e.message);
+ }
+}
+
+refreshAll();
+</script>
+
 </body>
 </html>
