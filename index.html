@@ -436,7 +436,7 @@ if (telegramApp) {
  telegramApp.expand();
 }
 
-const API = "https://amber-cds-ordinance-incurred.trycloudflare.com";     
+const API = "https://roles-exhibits-casa-relationship.trycloudflare.com";     
 const initData = telegramApp?.initData || "";
 
 const API_INTERVAL = 30000;
@@ -480,7 +480,7 @@ function setStatus(message) {
  setText("globalStatus", message);
 }
 
-function safeDate(value) {
+function safeDate(value) 
  if (!value) return "--";
  const d = new Date(value);
  return Number.isNaN(d.getTime()) ? String(value) : d.toLocaleString("fr-FR");
